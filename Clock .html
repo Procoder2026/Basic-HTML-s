@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spider Dark Clock</title>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto;}
+    body{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(circle at top,#0f172a,#000);
+      color:#e5e7eb;overflow:hidden;
+    }
+    /* Spider web background */
+    body::before{
+      content:"";position:absolute;inset:0;
+      background:
+        repeating-radial-gradient(circle at center,rgba(255,255,255,.04) 0 1px,transparent 1px 40px),
+        repeating-conic-gradient(from 0deg,rgba(255,255,255,.03) 0 1deg,transparent 1deg 15deg);
+      opacity:.35;pointer-events:none;
+    }
+    .clock{
+      position:relative;width:340px;padding:26px;border-radius:22px;
+      background:linear-gradient(180deg,rgba(15,23,42,.9),rgba(2,6,23,.9));
+      box-shadow:0 25px 60px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+    .title{
+      text-align:center;font-weight:700;letter-spacing:3px;
+      color:#22c55e;margin-bottom:10px;
+    }
+    .digital{
+      text-align:center;margin-bottom:16px;
+    }
+    .time{
+      font-size:42px;font-weight:800;letter-spacing:2px;
+      text-shadow:0 0 12px rgba(34,197,94,.6);
+    }
+    .date{font-size:14px;opacity:.85;margin-top:6px}
+
+    .analog-wrap{display:flex;justify-content:center;margin-top:8px}
+    .analog{
+      position:relative;width:220px;height:220px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%,#020617,#000 70%);
+      box-shadow: inset 0 0 0 6px rgba(34,197,94,.25), 0 15px 40px rgba(0,0,0,.8);
+    }
+    .center{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+      width:12px;height:12px;border-radius:50%;background:#22c55e;
+      box-shadow:0 0 10px rgba(34,197,94,.9);z-index:5;
+    }
+    .hand{position:absolute;left:50%;top:50%;transform-origin:0% 50%;}
+    .hour{width:58px;height:5px;background:#e5e7eb;border-radius:6px}
+    .minute{width:82px;height:3px;background:#22c55e;border-radius:4px}
+    .second{width:96px;height:2px;background:#ef4444;border-radius:2px}
+
+    .mark{position:absolute;left:50%;top:6px;transform-origin:50% 104px}
+    .mark i{display:block;width:2px;height:10px;background:rgba(255,255,255,.4)}
+    .mark.big i{height:16px;background:#22c55e}
+
+    .footer{text-align:center;margin-top:14px;font-size:12px;opacity:.7}
+    .spider{
+      position:absolute;top:0;left:0;
+      font-size:26px;pointer-events:none;
+      filter:drop-shadow(0 0 8px #22c55e);
+      transition:transform .08s linear;
+    }
+    @keyframes crawl{
+      0%{transform:translate(-50%, -20px)}
+      50%{transform:translate(-50%, 40px)}
+      100%{transform:translate(-50%, -20px)}
+    }
+  </style>
+</head>
+<body>
+  <div class="clock">
+    <div class="title">SPIDER • DARK</div>
+    <div class="digital">
+      <div class="time" id="dTime">00:00:00</div>
+      <div class="date" id="dDate">—</div>
+    </div>
+    <div class="analog-wrap">
+      <div class="spider">🕷️</div>
+      <div class="analog" id="analog">
+        <div class="hand hour" id="h"></div>
+        <div class="hand minute" id="m"></div>
+        <div class="hand second" id="s"></div>
+        <div class="center"></div>
+      </div>
+    </div>
+    <div class="footer">Auto Time • Modern Spider Design</div>
+  </div>
+
+<script>
+  const analog=document.getElementById('analog');
+  for(let i=0;i<60;i++){
+    const mk=document.createElement('div');
+    mk.className='mark'+(i%5===0?' big':'');
+    mk.style.transform=`rotate(${i*6}deg)`;
+    const bar=document.createElement('i');mk.appendChild(bar);
+    analog.appendChild(mk);
+  }
+
+  const h=document.getElementById('h');
+  const m=document.getElementById('m');
+  const s=document.getElementById('s');
+  const dTime=document.getElementById('dTime');
+  const dDate=document.getElementById('dDate');
+
+  function tick(){
+    const now=new Date();
+    // বাংলাদেশ সময় (Asia/Dhaka)
+    const fmt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    const parts=fmt.formatToParts(now);
+    const hh=Number(parts.find(p=>p.type==='hour').value);
+    const mm=Number(parts.find(p=>p.type==='minute').value);
+    const ss=Number(parts.find(p=>p.type==='second').value);
+
+    h.style.transform=`translateY(-50%) rotate(${(hh%12)*30+mm*0.5}deg)`;
+    m.style.transform=`translateY(-50%) rotate(${mm*6+ss*0.1}deg)`;
+    s.style.transform=`translateY(-50%) rotate(${ss*6}deg)`;
+
+    const h12=((hh%12)||12);
+    const pad=n=>String(n).padStart(2,'0');
+    dTime.textContent=`${h12}:${pad(mm)}:${pad(ss)}`;
+    dDate.textContent=new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
+  }
+  setInterval(tick,1000);tick();
+
+  // 🕷️ Spider mouse follow (inside clock)
+  const clock=document.querySelector('.clock');
+  const spider=document.querySelector('.spider');
+  clock.addEventListener('mousemove',e=>{
+    const r=clock.getBoundingClientRect();
+    const x=e.clientX-r.left;
+    const y=e.clientY-r.top;
+    spider.style.transform=`translate(${x}px, ${y}px)`;
+  });
+</script>
+</body>
+</html>
